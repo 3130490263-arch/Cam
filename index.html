@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bluetooth Location Recorder</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, #e8f0ff, transparent 35%),
+    radial-gradient(circle at bottom right, #f5e9ff, transparent 35%),
+    #f5f5f7;
+  color: #1d1d1f;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 22px 60px;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 54px;
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  font-size: 18px;
+}
+
+select {
+  border: none;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(18px);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 7vw, 78px);
+  line-height: 1.03;
+  letter-spacing: -3px;
+  margin: 0;
+  font-weight: 800;
+}
+
+.hero p {
+  max-width: 760px;
+  margin: 22px auto 0;
+  font-size: 20px;
+  line-height: 1.55;
+  color: #6e6e73;
+}
+
+.panel {
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(28px);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 34px;
+  padding: 30px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.10);
+}
+
+.status-card {
+  background: linear-gradient(135deg, #ffffff, #f5f5f7);
+  border-radius: 28px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.status-title {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  margin: 0;
+}
+
+.device {
+  margin-top: 8px;
+  color: #6e6e73;
+  font-size: 16px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffcc00;
+  box-shadow: 0 0 0 8px rgba(255,204,0,.15);
+}
+
+.dot.connected {
+  background: #30d158;
+  box-shadow: 0 0 0 8px rgba(48,209,88,.16);
+}
+
+.dot.disconnected {
+  background: #ff453a;
+  box-shadow: 0 0 0 8px rgba(255,69,58,.16);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+
+button {
+  border: none;
+  border-radius: 18px;
+  padding: 16px 18px;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.primary {
+  background: #0071e3;
+  color: white;
+  box-shadow: 0 12px 28px rgba(0,113,227,.28);
+}
+
+.secondary {
+  background: #f2f2f7;
+  color: #1d1d1f;
+}
+
+.danger {
+  background: #fff1f0;
+  color: #bf1d1d;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.info-card {
+  background: rgba(255,255,255,0.82);
+  border-radius: 24px;
+  padding: 22px;
+  min-height: 120px;
+}
+
+.label {
+  color: #86868b;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.value {
+  font-size: 18px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.value a {
+  color: #0071e3;
+  text-decoration: none;
+}
+
+.explain {
+  margin-top: 20px;
+  background: #111;
+  color: #f5f5f7;
+  border-radius: 26px;
+  padding: 24px;
+  line-height: 1.7;
+}
+
+.log {
+  margin-top: 18px;
+  background: rgba(0,0,0,0.82);
+  color: #d1d1d6;
+  border-radius: 24px;
+  padding: 18px;
+  height: 140px;
+  overflow-y: auto;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.footer {
+  text-align: center;
+  color: #86868b;
+  margin-top: 26px;
+  font-size: 13px;
+}
+
+@media(max-width: 760px) {
+  .actions, .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .status-row {
+    align-items: flex-start;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+  <div class="nav">
+    <div class="logo">Bluetooth Location Recorder</div>
+
+    <select id="languageSelect" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="zh">中文</option>
+      <option value="az">Azərbaycan dili</option>
+    </select>
+  </div>
+
+  <section class="hero">
+    <h1 id="title">Find the last place your device disconnected.</h1>
+    <p id="subtitle">
+      Connect a Bluetooth device through this website. When the selected device disconnects,
+      the website records your phone or computer location as its last known place.
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="status-card">
+      <div class="status-row">
+        <div>
+          <h2 id="statusText" class="status-title">Waiting for Connection</h2>
+          <div id="deviceName" class="device">Device: None</div>
+        </div>
+        <div id="statusDot" class="dot"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="connectBtn" class="primary" onclick="connectBluetooth()">Connect Bluetooth Device</button>
+      <button id="simulateBtn" class="danger" onclick="simulateDisconnect()">Simulate Disconnect</button>
+      <button id="clearBtn" class="secondary" onclick="clearData()">Clear Data</button>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div id="timeLabel" class="label">Last Disconnected Time</div>
+        <div id="lastTime" class="value">No record yet</div>
+      </div>
+
+      <div class="info-card">
+        <div id="coordLabel" class="label">Last Location Coordinates</div>
+        <div id="lastCoords" class="value">No record yet</div>
+      </div>
+
+      <div class="info-card">
+        <div id="mapLabel" class="label">Map Link</div>
+        <div id="mapLink" class="value">No record yet</div>
+      </div>
+
+      <div class="info-card">
+        <div id="principleLabel" class="label">Core Principle</div>
+        <div id="principleText" class="value">
+          The Bluetooth device does not locate itself. The website records the user's phone or computer location when disconnection happens.
+        </div>
+      </div>
+    </div>
+
+    <div class="explain" id="explainBox">
+      Because browsers protect user privacy, this website cannot automatically monitor every Bluetooth device on the phone.
+      The user must manually select one Bluetooth device inside this website. After that selected device disconnects,
+      the website records the current location.
+    </div>
+
+    <div id="logBox" class="log">System log ready.</div>
+  </section>
+
+  <div class="footer" id="footerText">
+    Prototype for school project demonstration.
+  </div>
+</div>
+
+<script>
+let connectedDevice = null;
+let currentLang = "en";
+
+const text = {
+  en: {
+    title: "Find the last place your device disconnected.",
+    subtitle: "Connect a Bluetooth device through this website. When the selected device disconnects, the website records your phone or computer location as its last known place.",
+    waiting: "Waiting for Connection",
+    connected: "Connected",
+    disconnected: "Disconnected",
+    deviceNone: "Device: None",
+    connectBtn: "Connect Bluetooth Device",
+    simulateBtn: "Simulate Disconnect",
+    clearBtn: "Clear Data",
+    timeLabel: "Last Disconnected Time",
+    coordLabel: "Last Location Coordinates",
+    mapLabel: "Map Link",
+    principleLabel: "Core Principle",
+    principleText: "The Bluetooth device does not locate itself. The website records the user's phone or computer location when disconnection happens.",
+    noRecord: "No record yet",
+    openMap: "Open in Maps",
+    explain: "Because browsers protect user privacy, this website cannot automatically monitor every Bluetooth device on the phone. The user must manually select one Bluetooth device inside this website. After that selected device disconnects, the website records the current location.",
+    footer: "Prototype for school project demonstration.",
+    logReady: "System log ready."
+  },
+  zh: {
+    title: "记录设备最后断开连接的位置。",
+    subtitle: "通过本网站连接一个蓝牙设备。当所选设备断开连接时，网站会记录手机或电脑当前位置，作为设备最后出现的位置。",
+    waiting: "等待连接",
+    connected: "已连接",
+    disconnected: "已断开",
+    deviceNone: "设备：无",
+    connectBtn: "连接蓝牙设备",
+    simulateBtn: "模拟断开",
+    clearBtn: "清除数据",
+    timeLabel: "最后断开时间",
+    coordLabel: "最后位置坐标",
+    mapLabel: "地图链接",
+    principleLabel: "核心原理",
+    principleText: "蓝牙设备本身并不会定位。断开连接时，网站记录的是用户手机或电脑的位置。",
+    noRecord: "暂无记录",
+    openMap: "打开地图",
+    explain: "由于浏览器隐私限制，本网站不能自动监听手机上的所有蓝牙设备。用户必须在网站中手动选择一个蓝牙设备。该设备断开后，网站会记录当前位置。",
+    footer: "用于学校项目展示的原型系统。",
+    logReady: "系统日志已准备。"
+  },
+  az: {
+    title: "Cihazınızın son ayrıldığı yeri qeyd edin.",
+    subtitle: "Bu sayt vasitəsilə bir Bluetooth cihazına qoşulun. Seçilmiş cihaz ayrıldıqda, sayt telefonun və ya kompüterin cari yerini son məlum yer kimi qeyd edir.",
+    waiting: "Qoşulma gözlənilir",
+    connected: "Qoşuldu",
+    disconnected: "Ayrıldı",
+    deviceNone: "Cihaz: Yoxdur",
+    connectBtn: "Bluetooth cihazına qoşul",
+    simulateBtn: "Ayrılmanı simulyasiya et",
+    clearBtn: "Məlumatları sil",
+    timeLabel: "Son ayrılma vaxtı",
+    coordLabel: "Son yer koordinatları",
+    mapLabel: "Xəritə linki",
+    principleLabel: "Əsas prinsip",
+    principleText: "Bluetooth cihazı özü yerini müəyyən etmir. Ayrılma baş verdikdə sayt istifadəçinin telefon və ya kompüter yerini qeyd edir.",
+    noRecord: "Hələ qeyd yoxdur",
+    openMap: "Xəritədə aç",
+    explain: "Brauzerlər istifadəçi məxfiliyini qoruduğu üçün bu sayt telefondakı bütün Bluetooth cihazlarını avtomatik izləyə bilməz. İstifadəçi bu saytda bir Bluetooth cihazını əl ilə seçməlidir. Seçilmiş cihaz ayrıldıqdan sonra sayt cari yeri qeyd edir.",
+    footer: "Məktəb layihəsi nümayişi üçün prototip.",
+    logReady: "Sistem jurnalı hazırdır."
+  }
+};
+
+window.onload = () => {
+  setLanguage("en");
+  const saved = localStorage.getItem("lastBluetoothLocationAppleStyle");
+  if (saved) {
+    displayData(JSON.parse(saved));
+    log("Loaded saved location data.");
+  }
+};
+
+function setLanguage(lang) {
+  currentLang = lang;
+  const t = text[lang];
+
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("connectBtn").textContent = t.connectBtn;
+  document.getElementById("simulateBtn").textContent = t.simulateBtn;
+  document.getElementById("clearBtn").textContent = t.clearBtn;
+  document.getElementById("timeLabel").textContent = t.timeLabel;
+  document.getElementById("coordLabel").textContent = t.coordLabel;
+  document.getElementById("mapLabel").textContent = t.mapLabel;
+  document.getElementById("principleLabel").textContent = t.principleLabel;
+  document.getElementById("principleText").textContent = t.principleText;
+  document.getElementById("explainBox").textContent = t.explain;
+  document.getElementById("footerText").textContent = t.footer;
+
+  const currentStatus = document.getElementById("statusText").dataset.status || "waiting";
+  updateStatus(currentStatus, connectedDevice ? connectedDevice.name || "Bluetooth Device" : null);
+
+  if (!localStorage.getItem("lastBluetoothLocationAppleStyle")) {
+    document.getElementById("lastTime").textContent = t.noRecord;
+    document.getElementById("lastCoords").textContent = t.noRecord;
+    document.getElementById("mapLink").textContent = t.noRecord;
+  }
+}
+
+function log(msg) {
+  const box = document.getElementById("logBox");
+  const timeNow = new Date().toLocaleTimeString();
+  box.textContent += `\n[${timeNow}] ${msg}`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateStatus(type, name = null) {
+  const t = text[currentLang];
+  const status = document.getElementById("statusText");
+  const device = document.getElementById("deviceName");
+  const dot = document.getElementById("statusDot");
+
+  status.dataset.status = type;
+  dot.className = "dot";
+
+  if (type === "connected") {
+    status.textContent = t.connected;
+    dot.classList.add("connected");
+    device.textContent = "Device: " + (name || "Bluetooth Device");
+  } else if (type === "disconnected") {
+    status.textContent = t.disconnected;
+    dot.classList.add("disconnected");
+    device.textContent = "Device: " + (name || "Bluetooth Device");
+  } else {
+    status.textContent = t.waiting;
+    device.textContent = t.deviceNone;
+  }
+}
+
+async function connectBluetooth() {
+  if (!navigator.bluetooth) {
+    alert("Web Bluetooth is not supported. Please use Chrome or Edge.");
+    log("Bluetooth not supported.");
+    return;
+  }
+
+  try {
+    log("Opening Bluetooth selector...");
+
+    connectedDevice = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ["battery_service"]
+    });
+
+    connectedDevice.addEventListener("gattserverdisconnected", handleDisconnect);
+
+    await connectedDevice.gatt.connect();
+
+    updateStatus("connected", connectedDevice.name || "Bluetooth Device");
+    log("Connected to: " + (connectedDevice.name || "Bluetooth Device"));
+
+  } catch (error) {
+    log("Connection failed: " + error.message);
+    alert("Connection failed or cancelled.");
+  }
+}
+
+function handleDisconnect() {
+  const name = connectedDevice ? connectedDevice.name || "Bluetooth Device" : "Bluetooth Device";
+  updateStatus("disconnected", name);
+  log("Bluetooth device disconnected. Recording location...");
+  recordLocation();
+}
+
+function simulateDisconnect() {
+  updateStatus("disconnected", "Demo Bluetooth Device");
+  log("Simulated disconnection.");
+  recordLocation();
+}
+
+function recordLocation() {
+  if (!navigator.geolocation) {
+    alert("Geolocation is not supported by this browser.");
+    log("Geolocation not supported.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const data = {
+        time: new Date().toLocaleString(),
+        latitude: position.coords.latitude.toFixed(6),
+        longitude: position.coords.longitude.toFixed(6),
+        accuracy: Math.round(position.coords.accuracy)
+      };
+
+      localStorage.setItem("lastBluetoothLocationAppleStyle", JSON.stringify(data));
+      displayData(data);
+      log(`Location recorded: ${data.latitude}, ${data.longitude}, accuracy ±${data.accuracy}m`);
+    },
+    error => {
+      log("Location failed: " + error.message);
+      alert("Location permission denied or unavailable.");
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0
+    }
+  );
+}
+
+function displayData(data) {
+  const t = text[currentLang];
+
+  document.getElementById("lastTime").textContent = data.time;
+  document.getElementById("lastCoords").textContent =
+    `${data.latitude}, ${data.longitude} ±${data.accuracy}m`;
+
+  const url = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
+  document.getElementById("mapLink").innerHTML =
+    `<a href="${url}" target="_blank">${t.openMap}</a>`;
+}
+
+function clearData() {
+  localStorage.removeItem("lastBluetoothLocationAppleStyle");
+  document.getElementById("lastTime").textContent = text[currentLang].noRecord;
+  document.getElementById("lastCoords").textContent = text[currentLang].noRecord;
+  document.getElementById("mapLink").textContent = text[currentLang].noRecord;
+  updateStatus("waiting");
+  log("Saved data cleared.");
+}
+</script>
+</body>
+</html>
